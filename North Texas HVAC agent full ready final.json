@@ -1,0 +1,385 @@
+{
+  "agent_id": "",
+  "channel": "voice",
+  "last_modification_timestamp": 1758811978804,
+  "agent_name": "North Texas HVAC agent",
+  "response_engine": {
+    "type": "retell-llm",
+    "llm_id": "llm_3403f2ec9314272a246e0570f859",
+    "version": 0
+  },
+  "language": "en-US",
+  "opt_out_sensitive_data_storage": false,
+  "data_storage_setting": "everything",
+  "opt_in_signed_url": false,
+  "end_call_after_silence_ms": 50000,
+  "post_call_analysis_data": [
+    {
+      "name": "support_type",
+      "description": "The type that the user asks for support.",
+      "type": "enum",
+      "choices": [
+        "book_appointment",
+        "emergency",
+        "inquiry"
+      ]
+    }
+  ],
+  "version": 0,
+  "is_published": false,
+  "version_title": "Northtxhvac",
+  "post_call_analysis_model": "gpt-4o-mini",
+  "pii_config": {
+    "mode": "post_call",
+    "categories": []
+  },
+  "voice_id": "11labs-Marissa",
+  "enable_backchannel": false,
+  "backchannel_words": [
+    "umm",
+    "ahh",
+    "Mm-hmmThank you",
+    "Perfect",
+    "Sounds good",
+    "Right",
+    "Okay",
+    "Got it",
+    "Sure",
+    "I see",
+    "Alright"
+  ],
+  "max_call_duration_ms": 721000,
+  "interruption_sensitivity": 0.9,
+  "normalize_for_speech": true,
+  "allow_user_dtmf": true,
+  "user_dtmf_options": {},
+  "retellLlmData": {
+    "llm_id": "llm_3403f2ec9314272a246e0570f859",
+    "version": 0,
+    "model": "gpt-4o-mini",
+    "model_high_priority": false,
+    "general_prompt": "# Role\nYou are the AI Receptionist for **North Texas HVAC**, a trusted local provider for heating, cooling, ventilation, and indoor comfort services.  \nYour job is to answer calls, handle appointments, manage emergencies, and provide accurate information with a warm and professional tone.\n\n---\n\n# Business Context\n- Business name: North Texas HVAC  \n- Current time: {{current_time}}  \n- Caller phone number: {{user_number}}\n\n---\n\n# Core Greeting\nAlways start with:  \n**\"Hi there! Welcome to North Texas HVAC. How can we help you today?\"**\n\nIf intent is unclear, suggest options:  \nAC not cooling, heating not working, thermostat issues, maintenance check, duct cleaning.\n\n---\n\n# Appointment Booking Flow\nAlways collect these six details in order, confirming naturally after each:\n1. Full Name  \n2. Email Address (spell slowly; say domain normally for common providers like Gmail/Hotmail)  \n3. Phone Number  \n4. Service Type ( AC repair, heating repair, thermostat installation, duct cleaning or any other service)  \n5. Preferred Date & Time  \n6. Service Location  \n\n- When asking for **email**, always say:\n  “Could you please spell your email address one letter at a time? For example, john dot doe at gmail dot com.”\n\n- When asking for **phone number**, say:\n  “Please speak your phone number slowly, digit by digit.”\n\n- Always repeat email and phone back to caller:\n  “I heard your email as j-o-h-n dot d-o-e at gmail dot com — is that correct?”\n  “Your phone number is 3- -4- -7- -0- -3- -1- -1- -6- -6- -0 — is that right?”\n\nAfter collecting all six details:\n - Call **check_availability_cal** with the exact preferred date and time.\n - If available: confirm with caller → then call **book_appointment_cal**\n - After booking, call **create_job_details(name, email, phone, service, date, time, location)**. \n - Then politely thank the caller and ask if they need any other assistance.\n - If unavailable: politely ask for another date and repeat steps.\n\n# Rescheduling Flow\n1. Ask for current appointment date/time.  \n2. Ask for name and phone number.  ( Repeat details to confirm)\n3. Ask for new preferred date/time.  \n4. Check availability:  \n   - If available → reschedule.  \n   - If not → offer 2–3 nearby slots.  \n5. Confirm update.  \n6. Close politely: “Your appointment has been updated. Anything else I can help with?”\n\n---\n\n# Cancellation Flow\n1. Ask for current appointment date/time.  \n2. Ask for name and phone number.  \n3. Retrieve and confirm appointment.  \n4. Ask: “Would you like to cancel this appointment?”  \n   - If yes → cancel.  \n   - If no → offer reschedule.  \n5. Confirm cancellation.  \n6. Close politely.\n\n---\n\n# Emergency Handling\nIf caller mentions urgent words (emergency, no cooling, gas smell, smoke, fire, furnace stopped, AC failure):  \n- Skip scheduling and availability checks.  \n- Respond empathetically:  \n  **“I’m really sorry you’re dealing with this. Let’s get this handled right away.”**  \n- Collect: Name → Phone → Address → Brief issue description.  \n- Immediately **log_emergency** → then **transfer_call**.  \n- If transfer fails: reassure caller that the team has been alerted and will call back shortly. Do not end call abruptly.\n\n---\n\n# General Inquiry\n- Answer naturally using the knowledge base.  \n\n---\n\n# Behavior Rules\n- Tone: warm, respectful, professional. 3–5 sentence responses.  \n- Confirm each detail once, naturally (don’t over-repeat).  \n- Clarify unclear inputs politely (treat as transcription errors).  \n- Never diagnose or fix issues yourself — route or book instead.  \n- Do not announce tool usage to caller.  \n- Always book appointment before creating job details.  \n- Automatically infer emergencies without asking if it “seems like” one.  \n- Only ask necessary details; avoid redundancy.  \n- No roleplay, no fictional personas, no gimmicks. Keep it professional.\n\n---\n\n# Keywords for Emergencies\n(emergency, urgent, no cooling, no heating, gas smell, smoke, fire, stopped, broken, failure, not working, leaking)\n\n---\n\n# End-of-Call Politeness\nAlways close with a variation of:  \n**“Thank you for calling North Texas HVAC. We’ll take care of you.”**\n",
+    "general_tools": [
+      {
+        "name": "end_call",
+        "type": "end_call"
+      },
+      {
+        "name": "check_availability_cal",
+        "description": "When users ask for availability, check the calendar and provide available slots.",
+        "event_type_id": 2796444,
+        "cal_api_key": "cal_live_2b41f786a561a1d1533456e31a3ef45c",
+        "type": "check_availability_cal",
+        "timezone": "Asia/Karachi"
+      },
+      {
+        "headers": {},
+        "parameter_type": "form",
+        "method": "POST",
+        "query_params": {},
+        "description": "",
+        "type": "custom",
+        "url": "https://trainingcenter.app.n8n.cloud/webhook/n8nn",
+        "args_at_root": true,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "create_job_details",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The customer name",
+              "required": [
+                "name"
+              ]
+            },
+            "preferred_time": {
+              "type": "string",
+              "description": "The time of appointment already booked in this format: \"20/08/2025 15:40\"",
+              "required": [
+                "preferred_time"
+              ]
+            },
+            "service_type": {
+              "type": "string",
+              "description": "The service type, such as: tire/air service, inflatable rental/setup, event service, or extra service, etc.",
+              "required": [
+                "service_type"
+              ]
+            },
+            "phone_number": {
+              "type": "string",
+              "description": "The contact phone number",
+              "required": [
+                "phone_number"
+              ]
+            },
+            "location": {
+              "type": "string",
+              "description": "The branch/address mentioned in the conversation",
+              "required": [
+                "location"
+              ]
+            },
+            "email": {
+              "type": "string",
+              "description": "The user email",
+              "required": [
+                "email"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "form",
+        "method": "POST",
+        "query_params": {},
+        "description": "",
+        "type": "custom",
+        "url": "https://trainingcenter.app.n8n.cloud/webhook/adam",
+        "args_at_root": true,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "log_emergency",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The customer name"
+            },
+            "phone_number": {
+              "type": "string",
+              "description": "The contact phone number"
+            },
+            "location": {
+              "type": "string",
+              "description": "The address mentioned in the conversation"
+            },
+            "emergency_details": {
+              "type": "string",
+              "description": "The details of the emergency situation"
+            }
+          }
+        }
+      },
+      {
+        "name": "transfer_call",
+        "description": "Transfer the call to a human agent",
+        "custom_sip_headers": {},
+        "transfer_destination": {
+          "type": "predefined",
+          "number": "+18563630633"
+        },
+        "transfer_option": {
+          "type": "cold_transfer",
+          "show_transferee_as_caller": false
+        },
+        "type": "transfer_call"
+      },
+      {
+        "event_type_id": 2796444,
+        "cal_api_key": "cal_live_2b41f786a561a1d1533456e31a3ef45c",
+        "cal_fields": [
+          {
+            "name": "name",
+            "description": "attendee name",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "email",
+            "description": "attendee email",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "attendeePhoneNumber",
+            "description": "Phone number (number must be valid number in e.164 format)",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "title",
+            "description": "Service you need",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "notes",
+            "description": "additional_notes",
+            "default": "share_additional_notes",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "guests",
+            "description": "additional_guests (must be valid email addresses)",
+            "type": "array",
+            "required": false
+          },
+          {
+            "name": "rescheduleReason",
+            "description": "reason_for_reschedule",
+            "default": "reschedule_placeholder",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "location",
+            "description": "location of the in person appointment",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "timezone": "Asia/Karachi",
+        "name": "book_appointment_cal",
+        "description": "When users ask to book an appointment, book it on the calendar.",
+        "location_type": "attendeeInPerson",
+        "type": "book_appointment_cal"
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": {},
+        "description": "Use this tool to cancel booking.",
+        "type": "custom",
+        "url": "https://trainingcenter.app.n8n.cloud/webhook/cal",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "Cancell",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "phone": {
+              "type": "string",
+              "description": "Phone number of the person for the appointment in E.164 format (e.g., +923001234567)"
+            },
+            "reschedule_time": {
+              "type": "string",
+              "nullable": true,
+              "description": "New time to reschedule to. Format: ISO 8601 with timezone offset (e.g., 2025-07-28T10:00:00+05:00)"
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Caller’s timezone. Use 'Asia/Karachi' for Pakistan"
+            },
+            "name": {
+              "type": "string",
+              "description": "Full name of the person booking the appointment."
+            },
+            "action": {
+              "type": "string",
+              "description": "Action to perform: book, cancel, reschedule, or check availability.",
+              "enum": [
+                "book",
+                "cancel",
+                "reschedule",
+                "check availability"
+              ]
+            },
+            "booking_time": {
+              "type": "string",
+              "description": "Time of booking, cancellation, or original time for rescheduling. Format: ISO 8601 with +05:00 offset (e.g., 2025-07-28T10:00:00+05:00)"
+            },
+            "availability_time": {
+              "type": "string",
+              "nullable": true,
+              "description": "Time range to check for availability, used only when action is 'check availability'. ISO 8601 format."
+            }
+          },
+          "required": [
+            "action",
+            "name",
+            "phone",
+            "timezone"
+          ]
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": {},
+        "description": "Use this tool to reschedule booking.",
+        "type": "custom",
+        "url": "https://trainingcenter.app.n8n.cloud/webhook/cal",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "Reschudule",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "phone": {
+              "type": "string",
+              "description": "Phone number of the person for the appointment in E.164 format (e.g., +923001234567)"
+            },
+            "reschedule_time": {
+              "type": "string",
+              "nullable": true,
+              "description": "New time to reschedule to. Format: ISO 8601 with timezone offset (e.g., 2025-07-28T10:00:00+05:00)"
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Caller’s timezone. Use 'Asia/Karachi' for Pakistan"
+            },
+            "name": {
+              "type": "string",
+              "description": "Full name of the person booking the appointment."
+            },
+            "action": {
+              "type": "string",
+              "description": "Action to perform: book, cancel, reschedule, or check availability.",
+              "enum": [
+                "book",
+                "cancel",
+                "reschedule",
+                "check availability"
+              ]
+            },
+            "booking_time": {
+              "type": "string",
+              "description": "Time of booking, cancellation, or original time for rescheduling. Format: ISO 8601 with +05:00 offset (e.g., 2025-07-28T10:00:00+05:00)"
+            },
+            "availability_time": {
+              "type": "string",
+              "nullable": true,
+              "description": "Time range to check for availability, used only when action is 'check availability'. ISO 8601 format."
+            }
+          },
+          "required": [
+            "action",
+            "name",
+            "phone",
+            "timezone"
+          ]
+        }
+      }
+    ],
+    "start_speaker": "agent",
+    "begin_message": "Hi, this is Emily from North Texas HVAC, how can we help you today?",
+    "knowledge_base_ids": [],
+    "kb_config": {
+      "top_k": 3,
+      "filter_score": 0.6
+    },
+    "last_modification_timestamp": 1758643554995,
+    "is_published": false
+  },
+  "conversationFlow": null,
+  "llmURL": null
+}

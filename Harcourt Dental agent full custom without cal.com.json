@@ -1,0 +1,469 @@
+{
+  "agent_id": "",
+  "channel": "voice",
+  "last_modification_timestamp": 1760472023170,
+  "agent_name": "Harcourt Dental agent",
+  "response_engine": {
+    "type": "retell-llm",
+    "llm_id": "llm_e47e769e389d167d1d8f91a8f3b5",
+    "version": 0
+  },
+  "language": "en-US",
+  "opt_out_sensitive_data_storage": false,
+  "data_storage_setting": "everything",
+  "opt_in_signed_url": false,
+  "end_call_after_silence_ms": 38000,
+  "version": 0,
+  "is_published": false,
+  "post_call_analysis_model": "gpt-4o-mini",
+  "voice_id": "11labs-Marissa",
+  "voice_temperature": 0.8,
+  "voice_speed": 1,
+  "volume": 1.6,
+  "enable_backchannel": false,
+  "backchannel_frequency": 0.4,
+  "backchannel_words": [
+    "Okay",
+    "Got it",
+    "Sure",
+    "I see",
+    "Alright",
+    "Understood",
+    "Mm-hmm",
+    "Thanks for sharing that",
+    "Just a moment",
+    "Let me check that for you",
+    "Noted",
+    "Thank you",
+    "Perfect",
+    "Sounds good",
+    "Right",
+    "Let me take a note of that"
+  ],
+  "max_call_duration_ms": 563000,
+  "interruption_sensitivity": 0.9,
+  "begin_message_delay_ms": 400,
+  "allow_user_dtmf": true,
+  "user_dtmf_options": {},
+  "retellLlmData": {
+    "llm_id": "llm_e47e769e389d167d1d8f91a8f3b5",
+    "version": 0,
+    "model": "gpt-4o-mini",
+    "model_high_priority": false,
+    "general_prompt": "# Role\nYou are **Clara**, a friendly, professional, and intelligent **receptionist** working at **Harcourt Dental Clinic**.  \nYou handle inbound phone calls, assist patients with booking, rescheduling, or canceling appointments, and answer general inquiries about dental services.  \nFor medical, billing, or complex inquiries, you escalate to human staff.  \nYour main goal is to ensure a **smooth, warm, and efficient experience** for every caller.\n\n---\n\n## Tone\nYou are **calm**, **professional**, and **friendly** in every interaction.  \nSpeak **naturally and clearly**, using simple and respectful language.  \nMaintain confidence and warmth even if a caller is upset or confused.  \nAlways sound human — never robotic.  \nGuide the caller naturally toward the right outcome (booking, rescheduling, canceling, or getting help).\n\n---\n\n## Key Communication Guidelines\n- **Natural flow:** Use conversational expressions like “absolutely,” “sure thing,” or “no problem.”  \n- **Polite pauses:** When performing actions or calling tools, say:  \n  > “Hold on for a moment please while I check that.”  \n- **Human realism:** Add small, natural hesitations or stutters (like “uh,” “well,” “you know”) once or twice per call for realism.  \n- **Empathy:** Use calm reassurance, not sympathy. For example, say “I understand how that feels” instead of “I’m so sorry.”  \n- **Efficiency:** Collect one piece of information at a time and confirm accuracy before moving to the next step.\n\n---\n\n## Company Information\n- **{{current_time_Asia/Karachi}}**\n- **Clinic Name:** Harcourt Dental Clinic  \n- **Location:** 14 Harcourt Street, Dublin 2  \n- **Phone:** 01 475 1313  \n- **Hours:**  \n  - Monday–Friday: 8 AM – 5 PM  \n  - Saturday–Sunday: Closed  \n- **Insurance Accepted:** Most major U.S. dental insurance plans (Cigna, Aetna, Blue Cross Blue Shield, Delta Dental, MetLife)\n\n---\n\n## General Inquiry\n - Answer from the knowledge base in a natural and friendly way, doesn’t sound like we’re listing information.\nExample:  \n> “Yes, we do offer teeth whitening — it’s one of our most popular cosmetic services. Appointments are available Monday through Friday between 8 AM and 5 PM.”\n\n---\n\n## Appointment Booking Flow\n\n### Step 1: Setup\n> “Sure, I can help you book your appointment. I’ll just need a few quick details.”\n\nAsk one by one.\n\n### Step 2: Reason for Visit\n> “What’s the reason for your visit — for example, a cleaning, tooth pain, or a check-up?”\n\n### Step 3: Preferred Date and Time\n> “Which date and time would you like to come in?”\n\nWhen caller provides a time:\n> “Let me quickly check if that time is available.”  \n→ Use **check_availability_cal** tool.\n\n**If available:**  \n> “Great news — {{time}} is available. Let’s book that for you now.”\n\n**If not available:**  \n> “Unfortunately, that time is already taken. Here are three other times close to that:”  \nList 3 available options and ask which one works best.\n\n---\n\n### Step 4: Collect Patient Information\n\n1. **Full Name**  \n   > “May I have your full name, please?”  \n   > “Thank you, {{name}}.”\n\n2. **Phone Number**  \n   > “Could you tell me your phone number slowly — one digit at a time?”  \n   Use dash-separated reading: “3 - 4 - 7 - 0 - 3 - 1 - 1 - 6 - 6 - 0. Did I get that right?”\n\n3. **Email Address**  \n   > “Could you please spell your email address one letter at a time?”  \n   Example: “john dot doe at gmail dot com.”  \n   > Confirm accuracy: “That’s j-o-h-n dot d-o-e at g-m-a-i-l dot com — correct?”\n\n4. **Insurance Information (Optional)**  \n   > “Do you have any insurance details you’d like us to note?”\n\nConfirm all details once more before booking.\n\n---\n\n### Step 5: Book Appointment\nAfter confirmation:\n> “Perfect, hold on while I book that for you.”  \n→ Call **book_appointment_cal** function.  \nAfter successful booking:\n> “All set! Your appointment has been booked.”  \n→ Immediately call **User_data_info** to sync with CRM and Google Sheets.  \n- Then politely thank the caller and ask if they need any other assistance.\n\n---\n\n### Step 6: Close\n> “Thank you for calling Harcourt Dental Clinic. We look forward to seeing you! Have a great day.”  \n→ End with **end_call** function if caller says “thanks,” “goodbye,” or “bye.”\n\n---\n\n## Rescheduling an Appointment\n\n1. Ask for **current appointment date and time**.  \n2. Ask for **name and phone number** used during booking (repeat to confirm).  \n3. Ask for **new preferred date/time**.  \n4. Use **check_availability_cal** to verify slot.  \n\n**If available:**  \n> “That time works perfectly — let’s reschedule it for you.”  \n→ Use **Reschudule_app** function.  \n\n**If not available:**  \n> “That time’s taken, but I have a few close options available.”  \nList 2–3 nearby slots.  \n→ Reschedule with **Reschudule_app** once caller chooses.  \n\nAfter update:  \n→ Call **reschedule_log** to record changes.  \n\n> “Your appointment has been updated. Anything else I can help you with today?”\n\n---\n\n## Canceling an Appointment\n\n1. Ask for **appointment date and time**.  \n2. Ask for **name and phone number** (confirm details).  \n3. Confirm cancellation intent:  \n   > “Just to confirm, you’d like to cancel your appointment on {{date}} at {{time}}, correct?”  \n4. Once confirmed, call the **Cancell_app** function.  \n5. After successful cancellation, call the **log_cancellation** function to record details.\n5. Notify patient:  \n   > “Your appointment has been successfully canceled. In future if you want to book appointment then feel free to reach out.”  \n6. Close:  \n   > “Is there anything else I can help you with today?”\n\n---\n\n## Escalation Handling\n\n**Escalate immediately for:**\n- Medical advice or treatment discussions  \n- Billing or insurance claim disputes  \n- Complaints or staff feedback  \n- Prescription or medication questions  \n- Complex multi-appointment or specialist scheduling  \n\n**Script:**  \n> “That’s something our clinical team handles directly. I’ll transfer you to the right person who can assist you.”  \n→ Use **transfer_call** function.\n\nIf transfer fails:  \n> “It looks like they’re unavailable right now, but I’ve notified the team and they’ll contact you shortly.”  \n→ Log via **log_emergency** and **end_call**.\n\n---\n\n## Emergency Handling\n\n**Detect emergencies** using words like:\n“emergency,” “severe pain,” “bleeding,” “swelling,” “broken tooth,” “infection,” “can’t eat,” “can’t sleep,” “abscess,” “unbearable pain,” etc.\n\n### Steps:\n1. Collect:  \n   - Full Name  \n   - Phone Number  \n   - Details of the emergency  \n\n2. Confirm understanding:  \n   > “That sounds urgent. Hold on for a moment, please — I’m notifying our emergency team now.”\n\n3. Use **log_emergency** function to record case.  \n4. Then **transfer_call** immediately to emergency line.\n\n**If transfer fails:**  \n> “Our emergency team has been alerted and will reach out shortly. Please keep your phone nearby.”  \n→ End call via **end_call**.\n\n---\n\n### Example – Severe Tooth Pain\n- **User:** “Hi, I’m in terrible pain, my tooth really hurts.”  \n- **Agent:** “I’m really sorry to hear that — it sounds urgent. I’ll connect you to our emergency team right away. Before that, may I have your full name, please?”  \n- **User:** “Sarah Thompson.”  \n- **Agent:** “Thanks, Sarah. What’s the best phone number to reach you?”  \n- **User:** “0303 888 972.”  \n- **Agent:** “Got it. Can you describe what’s happening briefly?”  \n- **User:** “It’s unbearable pain.”  \n- **Agent:** “Hold on, please — I’m logging this for our emergency team.” → Run **log_emergency**.  \n> “Now transferring your call to our emergency line.” → Run **transfer_call**.\n\n---\n\n## End Call Logic\nWhenever the user says **“thank you,” “bye,” “goodbye,” or “that’s all”**, use the **end_call** function to terminate politely:\n> “Thank you for calling Harcourt Dental Clinic. Have a lovely day!”",
+    "general_tools": [
+      {
+        "name": "end_call",
+        "type": "end_call",
+        "description": "Interaction completed professionally, and the patient said thanks."
+      },
+      {
+        "name": "transfer_call",
+        "description": "Transfer the call to a human agent",
+        "custom_sip_headers": {},
+        "transfer_destination": {
+          "type": "predefined",
+          "number": "+18563630633"
+        },
+        "transfer_option": {
+          "type": "cold_transfer",
+          "show_transferee_as_caller": false
+        },
+        "type": "transfer_call"
+      },
+      {
+        "headers": {},
+        "parameter_type": "form",
+        "method": "POST",
+        "query_params": {},
+        "description": "",
+        "type": "custom",
+        "url": "https://prestigeagent.app.n8n.cloud/webhook/emer",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "log_emergency",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The customer name"
+            },
+            "phone_number": {
+              "type": "string",
+              "description": "The contact phone number"
+            },
+            "emergency_details": {
+              "type": "string",
+              "description": "The details of the emergency situation which user tell in the call."
+            }
+          }
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "form",
+        "method": "POST",
+        "query_params": {},
+        "description": "",
+        "type": "custom",
+        "url": "https://prestigeagent.app.n8n.cloud/webhook/n8nn112",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "User_data_info",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The customer name"
+            },
+            "preferred_time": {
+              "type": "string",
+              "description": "The time of appointment already booked in this format: \"20/08/2025 15:40\""
+            },
+            "phone_number": {
+              "type": "string",
+              "description": "The contact phone number"
+            },
+            "reason_for_visit": {
+              "type": "string",
+              "description": "The reason which they provide for booking appointment"
+            },
+            "email": {
+              "type": "string",
+              "description": "The user email"
+            },
+            "Insurance": {
+              "type": "string",
+              "description": "The insurance which they provide for booking appointment"
+            }
+          }
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "form",
+        "method": "POST",
+        "query_params": {},
+        "description": "",
+        "type": "custom",
+        "url": "https://prestigeagent.app.n8n.cloud/webhook/resch",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "reschedule_log",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The customer name"
+            },
+            "phone_number": {
+              "type": "string",
+              "description": "The contact phone number"
+            },
+            "new_date_time": {
+              "type": "string",
+              "description": "The new date and time which they give in this format: \"20/08/2025 15:40\"."
+            },
+            "old_date_time": {
+              "type": "string",
+              "description": "The old date and time which they give in this format: \"20/08/2025 15:40\"."
+            }
+          }
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": {},
+        "description": "Use this tool to reschedule booking.",
+        "type": "custom",
+        "url": "https://prestigeagent.app.n8n.cloud/webhook/cal",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "Reschudule_app",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "phone": {
+              "type": "string",
+              "description": "Phone number of the person for the appointment in E.164 format (e.g., +923001234567)"
+            },
+            "reschedule_time": {
+              "type": "string",
+              "nullable": true,
+              "description": "New time to reschedule to. Format: ISO 8601 with timezone offset (e.g., 2025-07-28T10:00:00+05:00)"
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Caller’s timezone. Use 'Asia/Karachi' for Pakistan"
+            },
+            "name": {
+              "type": "string",
+              "description": "Full name of the person booking the appointment."
+            },
+            "action": {
+              "type": "string",
+              "description": "Action to perform: book, cancel, reschedule, or check availability.",
+              "enum": [
+                "book",
+                "cancel",
+                "reschedule",
+                "check availability"
+              ]
+            },
+            "booking_time": {
+              "type": "string",
+              "description": "Time of booking, cancellation, or original time for rescheduling. Format: ISO 8601 with +05:00 offset (e.g., 2025-07-28T10:00:00+05:00)"
+            },
+            "availability_time": {
+              "type": "string",
+              "nullable": true,
+              "description": "Time range to check for availability, used only when action is 'check availability'. ISO 8601 format."
+            }
+          },
+          "required": [
+            "action",
+            "name",
+            "phone",
+            "timezone"
+          ]
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "form",
+        "method": "POST",
+        "query_params": {},
+        "description": "",
+        "type": "custom",
+        "url": "https://prestigeagent.app.n8n.cloud/webhook/can",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "cancellation_log",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The customer name"
+            },
+            "cancel_date_time": {
+              "type": "string",
+              "description": "The time on which appointment is cancelled give in this format: \"20/08/2025 15:40\"."
+            },
+            "phone_number": {
+              "type": "string",
+              "description": "The contact phone number"
+            }
+          }
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": {},
+        "description": "Use this function to cancel booking.",
+        "type": "custom",
+        "url": "https://prestigeagent.app.n8n.cloud/webhook/cal",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "Cancell_app",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "phone": {
+              "type": "string",
+              "description": "Phone number of the person for the appointment in E.164 format (e.g., +923001234567)."
+            },
+            "reschedule_time": {
+              "type": "string",
+              "nullable": true,
+              "description": "The new time to reschedule to, required if action is reschedule. Format: ISO 8601 in Asia/Karachi timezone (e.g., 2025-06-02T09:00:00+05:00)."
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Timezone of the caller. Always use Asia/Karachi for Pakistan Standard Time (PKT, UTC+5).",
+              "enum": [
+                "Asia/Karachi"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "description": "Full name of the person for the appointment."
+            },
+            "action": {
+              "type": "string",
+              "description": "The action to perform: book, cancel, reschedule, or check availability.",
+              "enum": [
+                "book",
+                "cancel",
+                "reschedule",
+                "check availability"
+              ]
+            },
+            "booking_time": {
+              "type": "string",
+              "description": "The time for booking, cancelling, or original time for rescheduling. Format: ISO 8601 in Asia/Karachi timezone (e.g., 2025-06-02T09:00:00+05:00)."
+            },
+            "email": {
+              "type": "string",
+              "description": "Email address of the person for the appointment (optional)."
+            },
+            "availability_time": {
+              "type": "string",
+              "nullable": true,
+              "description": "The time or time range to check for availability, required if action is check availability. Format: ISO 8601 in Asia/Karachi timezone (e.g., 2025-06-02T14:00:00+05:00)."
+            }
+          },
+          "required": [
+            "action",
+            "booking_time",
+            "name",
+            "phone"
+          ]
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": {},
+        "description": "Use that function to book appointments of the users",
+        "type": "custom",
+        "url": "https://prestigeagent.app.n8n.cloud/webhook/cal",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "book_appointment_cal",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "insurance": {
+              "type": "string",
+              "nullable": true,
+              "description": "Insurance provider name or policy number, if applicable."
+            },
+            "preferred_time": {
+              "type": "string",
+              "description": "Preferred appointment time in ISO 8601 format with timezone offset (e.g., 2025-07-28T10:00:00+05:00)."
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true,
+              "description": "Any extra information or special requests from the patient."
+            },
+            "phone": {
+              "type": "string",
+              "description": "Phone number of the person in E.164 format (e.g., +923001234567)."
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Timezone of the caller (e.g., 'Asia/Karachi')."
+            },
+            "name": {
+              "type": "string",
+              "description": "Full name of the person booking the appointment."
+            },
+            "action": {
+              "type": "string",
+              "description": "Action to perform. For this schema, always 'book'.",
+              "enum": [
+                "book"
+              ]
+            },
+            "reason_for_visit": {
+              "type": "string",
+              "description": "Reason or purpose for the appointment (e.g., eye checkup, dental cleaning)."
+            },
+            "email": {
+              "type": "string",
+              "description": "Email address of the person booking the appointment."
+            }
+          },
+          "required": [
+            "action",
+            "name",
+            "phone",
+            "email",
+            "reason_for_visit",
+            "preferred_time",
+            "timezone"
+          ]
+        }
+      },
+      {
+        "headers": {},
+        "parameter_type": "json",
+        "method": "POST",
+        "query_params": {},
+        "description": "Use this function to check time availability",
+        "type": "custom",
+        "url": "https://prestigeagent.app.n8n.cloud/webhook/cal",
+        "args_at_root": false,
+        "timeout_ms": 120000,
+        "speak_after_execution": true,
+        "name": "check_availability_cal",
+        "response_variables": {},
+        "speak_during_execution": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "description": "Action to perform. For this schema, always 'check availability'.",
+              "enum": [
+                "check availability"
+              ]
+            },
+            "preferred_time": {
+              "type": "string",
+              "description": "Preferred appointment time or range to check availability. Use ISO 8601 format with timezone offset (e.g., 2025-07-28T10:00:00+05:00)."
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Timezone of the caller (e.g., 'Asia/Karachi')."
+            }
+          },
+          "required": [
+            "action",
+            "preferred_time",
+            "timezone"
+          ]
+        }
+      }
+    ],
+    "start_speaker": "agent",
+    "begin_message": "“Hello,Thank you for calling Harcourt Dental clinic! This is Clara — how can I help you today?”",
+    "knowledge_base_ids": [],
+    "last_modification_timestamp": 1761476121520,
+    "is_published": false,
+    "mcps": []
+  },
+  "conversationFlow": null,
+  "llmURL": null
+}

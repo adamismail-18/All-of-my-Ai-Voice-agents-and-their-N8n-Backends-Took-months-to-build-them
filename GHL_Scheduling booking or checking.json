@@ -1,0 +1,338 @@
+{
+  "name": "GHL Scheduling Workflow demo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "73d0147c-1042-46fe-9f3a-d75651d16e44",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        460,
+        260
+      ],
+      "id": "aaa5d719-1651-46a7-b3a5-eac62cd81b3c",
+      "name": "Webhook1",
+      "webhookId": "73d0147c-1042-46fe-9f3a-d75651d16e44"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "64082d5b-9c88-402f-90a8-7d02b188929b",
+              "leftValue": "={{ $json.body.intent }}",
+              "rightValue": "book_appointment",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        260
+      ],
+      "id": "cf5208d7-cc20-48a6-9ee8-9afbfd4226cf",
+      "name": "Book Appointment?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3d7d3299-e03c-4fa4-bbe7-b53f5a94b331",
+              "leftValue": "={{ $json.body.statusCode }}",
+              "rightValue": 400,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        160
+      ],
+      "id": "78fa0754-b945-4c2c-a9cf-34bb97e7baf4",
+      "name": "Unavailable"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert transcriber. You have just checked availability for a booking in the next 3 days.\n\nThe current time is {{ $now }}\n\nHere are the available times in the next 3 days:\n{{ JSON.stringify($json, null, 2) }}\n\nProvide two time ranges from these available times, preferably closer to today and in two different parts of the day.\n\nExample:\n- Monday between 2pm and 4pm, and Tuesday between 10am and 1pm"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1340,
+        380
+      ],
+      "id": "b6434f0a-d73b-436d-bc97-5a20c88ca2f7",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "Ck0qGofqEJ9XwzEK",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "operation": "getFreeSlots",
+        "calendarId": "OLjDxGfzrwURMvCwudmE",
+        "startDate": "={{ new Date($now).getTime() }}",
+        "endDate": "={{ new Date(new Date($now).setDate(new Date($now).getDate() + 3)).getTime() }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.highLevel",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        380
+      ],
+      "id": "37190a6a-98ba-4b6d-94af-0a6a32e93e3b",
+      "name": "Check Availability",
+      "credentials": {
+        "highLevelOAuth2Api": {
+          "id": "zSb3qvns2ZZdYqUi",
+          "name": "HighLevel Nebula AI OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"response\": \"So we are available {{ $json.message.content }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.2,
+      "position": [
+        1720,
+        380
+      ],
+      "id": "8a8991b3-6bdb-4f55-8988-8be680fdf00e",
+      "name": "Available Times"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"response\": \"Congratulations! Your appointment has successfully been booked!\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.2,
+      "position": [
+        1340,
+        180
+      ],
+      "id": "67e3a8e4-bded-47ed-94f5-c1cf1d8d1bb0",
+      "name": "Successfully Booked"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/calendars/events/appointments",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer private integration key"
+            },
+            {
+              "name": "Version",
+              "value": "2021-04-15"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "calendarId",
+              "value": "OLjDxGfzrwURMvCwudmE"
+            },
+            {
+              "name": "locationId",
+              "value": "K15oNi1eGVenWtJVUgzY"
+            },
+            {
+              "name": "contactId",
+              "value": "={{ $json.body.args.id }}"
+            },
+            {
+              "name": "startTime",
+              "value": "={{ $json.body.args.bookingTime }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        160
+      ],
+      "id": "d8efa179-5d0a-4e13-9c37-f7fc9422c694",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Book Appointment?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Appointment?": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unavailable": {
+      "main": [
+        [
+          {
+            "node": "Check Availability",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Successfully Booked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Available Times",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Availability": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1579549b-7370-4668-bb68-c6b80c607ec2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f13412e89caca0b703a665a54703d8748feece2cc60ab9208eeb852b7090ed44"
+  },
+  "id": "xXwxfbQcr9LPY1cO",
+  "tags": [
+    {
+      "createdAt": "2025-05-03T07:53:10.056Z",
+      "updatedAt": "2025-05-03T07:53:10.056Z",
+      "id": "311ngs9y5s54SdoM",
+      "name": "GHL"
+    },
+    {
+      "createdAt": "2025-05-04T00:53:21.521Z",
+      "updatedAt": "2025-05-04T00:53:21.521Z",
+      "id": "MYySQFDrhCAlqC75",
+      "name": "DEMO"
+    },
+    {
+      "createdAt": "2025-03-18T08:42:37.993Z",
+      "updatedAt": "2025-03-18T08:42:37.993Z",
+      "id": "sqnXuuwZGbHRFSXF",
+      "name": "Appointment"
+    }
+  ]
+}
